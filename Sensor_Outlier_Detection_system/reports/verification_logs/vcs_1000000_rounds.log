@@ -1,0 +1,89 @@
+Compiler version X-2025.06-SP1_Full64; Runtime version X-2025.06-SP1_Full64;  Nov 29 15:12 2026
+Starting SENTINEL verification
+State width: 38
+Storage architecture: 0
+Random seed: 12345
+TEST 1: Reset
+TEST 2: Warmup and seeding
+TEST 3: Valid gaps
+TEST 4: Range violations
+TEST 5: Isolated outlier
+TEST 6: Persistence and step recovery
+TEST 7: Fault clearing
+TEST 9: Random regression
+TEST 10: Mid-operation reset
+
+==========================================
+ SENTINEL-LITE VERIFICATION REPORT
+==========================================
+
+ASSERTION RESULTS
+[00] Reset correctness hits=2 fail=0
+[01] Known outputs hits=8501114 fail=0
+[02] Channel pointer hits=8501114 fail=0
+[03] Round counter hits=8501114 fail=0
+[04] STATUS correctness hits=8501114 fail=0
+[05] ANY_FAULT correctness hits=8501114 fail=0
+[06] Current channel state hits=8501114 fail=0
+[07] Next channel state hits=4001232 fail=0
+[08] State writeback hits=4001232 fail=0
+[09] Debug channel hits=4001232 fail=0
+[10] Warmup control hits=8501114 fail=0
+[11] Channel enable hits=8501114 fail=0
+[12] Absolute deviation hits=4001232 fail=0
+[13] Adaptive threshold hits=4001232 fail=0
+[14] Outlier decision hits=4001232 fail=0
+[15] Persistence decision hits=4001232 fail=0
+[16] Step recovery hits=4001232 fail=0
+[17] Flatline decision hits=4001232 fail=0
+[18] Fault output hits=4001232 fail=0
+[19] Valid-gap state hold hits=249325 fail=0
+[20] Disabled channel hold N/A in this configuration
+[21] Range statistics hold hits=31317 fail=0
+[22] Frozen statistics hold hits=1330 fail=0
+[23] Sticky flag monotonicity hits=4001232 fail=0
+[24] All-channel state isolation hits=34004456 fail=0
+[25] Warmup outlier suppression hits=128 fail=0
+
+FUNCTIONAL COVERAGE
+COVERED Initial seeding hits=8
+COVERED Range violation hits=31317
+COVERED Isolated outlier hits=353
+COVERED Persistent outlier hits=1019
+COVERED Step recovery hits=42
+COVERED Fault clearing hits=29311
+N/A     Flatline detection hits=0
+N/A     Disabled channel hits=0
+COVERED Warmup suppression hits=4
+COVERED Frozen statistics hits=1330
+N/A     Outlier counter saturation hits=0
+COVERED All channels faulted hits=1580
+COVERED Sample-valid gaps hits=249325
+COVERED Reset hits=2
+
+CHANNEL COVERAGE
+COVERED Channel 0 hits=1000308
+COVERED Channel 1 hits=1000308
+COVERED Channel 2 hits=1000308
+COVERED Channel 3 hits=1000308
+
+==========================================
+ SUMMARY
+==========================================
+Checked cycles        : 4250557
+Processed samples     : 4001232
+Total checks          : 146309022
+Total failures        : 0
+Assertion types       : 26 (applicable here: 25)
+Exercised types       : 25
+Unexercised types     : 0
+Assertion coverage    : 100.00%
+Functional gaps       : 0
+RESULT: PASS - selected coverage met
+==========================================
+$finish called from file "design.sv", line 1136.
+$finish at simulation time         850113200000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 850113200000 ps
+CPU Time:     30.050 seconds;       Data structure size:   0.0Mb
+Sun Nov 29 15:12:47 2026
