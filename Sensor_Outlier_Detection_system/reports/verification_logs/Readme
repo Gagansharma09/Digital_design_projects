@@ -1,1 +1,4 @@
-SENTINEL-LITE successfully completed a one-million-round randomized RTL regression using Synopsys VCS X-2025.06-SP1, processing over 4 million sensor samples and executing 146.3 million verification checks with zero reported failures. All 25 applicable assertion categories and selected functional coverage targets were exercised for the default hardware configuration. Functional verification was additionally performed using Verilator.
+SENTINEL-LITE successfully completed a one-million-round randomized RTL regression using Synopsys VCS X-2025.06-SP1, 
+processing over 4 million sensor samples and executing 146.3 million verification checks with zero reported failures. 
+All 25 applicable assertion categories and selected functional coverage targets were exercised for the default hardware configuration. 
+Functional verification was additionally performed using Verilator.
