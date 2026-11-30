@@ -1,0 +1,32 @@
+
+c2s-nitj-047-gagan-sharma@compcarta-chipin-c2s1:~/catalyzer_projects/digital/SENTINEL-lite$ catalyzer -params params.json
+[INFO] I101, Checking out license for Catalyzer alpha_v0.1 with process ID 787232
+[INFO] I111, License successfully checked out at 20920@14.139.1.126.
+[INFO] I112, License Validation successful. Starting Catalyzer, time: 2026-11-30 14:18:27...
+ /-----------------------------------------------------------------------------\ 
+ |                                                                             | 
+ |  Catalyzer v0.1, Support:<support@compcarta.com>                            | 
+ \-----------------------------------------------------------------------------/ 
+Successfully loaded parameters from params.json
+catalyzer> run_step cdc.setup
+[INFO] Setting up CDC in directory: /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/run/cdc
+[INFO] Successfully prepared the necessary files for cdc
+
+catalyzer> run_step cdc.run; run_step cdc.check
+[INFO] Running CDC (log file /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/run/cdc/logs/cdc.log)
+[INFO] cpu time = 00:00:00, elapsed time = 00:00:00, memory = 25.25 (MB), peak = 26.75 (MB)
+[ERROR] Error: /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/inputs/design/sentinel_next.sv:97: ERROR: syntax error, unexpected TOK_BEGIN, expecting TOK_ID or '#'
+[ERROR] Error: Yosys `read_verilog` failed: /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/inputs/design/sentinel_next.sv:97: ERROR: syntax error, unexpected TOK_BEGIN, expecting TOK_ID or '#'
+[ERROR] /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/inputs/design/sentinel_next.sv:97: ERROR: syntax error, unexpected TOK_BEGIN, expecting TOK_ID or '#'
+[ERROR] Error: /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/inputs/design/sentinel_core.sv:57: ERROR: syntax error, unexpected '@', expecting TOK_ID or '#'
+[ERROR] Error: Yosys `read_verilog` failed: /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/inputs/design/sentinel_core.sv:57: ERROR: syntax error, unexpected '@', expecting TOK_ID or '#'
+[ERROR] /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/inputs/design/sentinel_core.sv:57: ERROR: syntax error, unexpected '@', expecting TOK_ID or '#'
+[ERROR] Error: No Verilog file loaded. Please use 'read_verilog' command first.
+[ERROR] Error: Design file not found
+[ERROR] Error: No design loaded. Please use 'read_design' command first.
+[ERROR] Error: No design loaded. Please use 'read_design' command first.
+[ERROR] CDC run completed with Error (log file /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/run/cdc/logs/cdc.log)
+[INFO] For automated root-cause analysis of this failure, run: cockpit diagnose /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite   (set CZER_AUTO_DIAGNOSE=1 to run it automatically)
+Error: run_step cdc.run failed; the flow stops here (CONTINUE_ON_ERROR=1 continues)
+catalyzer> 
+
