@@ -30,3 +30,70 @@ catalyzer> run_step cdc.run; run_step cdc.check
 Error: run_step cdc.run failed; the flow stops here (CONTINUE_ON_ERROR=1 continues)
 catalyzer> 
 
+Root Cause Analysis
+
+During RTL lint optimization, legacy Verilog procedural blocks were replaced with SystemVerilog constructs:
+
+always_comb
+
+always_ff
+
+The inline -sv flag had previously been removed from the source file list during standalone Assayer lint debugging.
+
+The CDC failure was consistent with the Yosys frontend interpreting SystemVerilog constructs in Verilog mode.
+
+This was a design parsing failure rather than a reported clock-domain crossing violation.
+
+4. Resolution
+
+Restore the SystemVerilog flag for each RTL source file without modifying the RTL architecture.
+
+Modification Commands
+cd inputs/design
+
+cp ../src.f ../src.f.pre_cdc_fix
+
+sed -i '/\.sv$/s/^/-sv /' ../src.f
+
+Updated Source File List
+
++incdir+<PROJECT_ROOT>/inputs/design/
+-sv <PROJECT_ROOT>/inputs/design/sentinel_top.sv
+-sv <PROJECT_ROOT>/inputs/design/sentinel_next.sv
+-sv <PROJECT_ROOT>/inputs/design/sentinel_core.sv
+
+Configuration Inspection
+
+cat -n ../src.f
+
+5. CDC Re-execution
+
+cd ../..
+source setup.sh
+catalyzer -params params.json
+
+run_step cdc.setup
+run_step cdc.run
+run_step cdc.check
+
+6. Final CDC Execution Log
+
+[INFO] Setting up CDC in directory:
+<PROJECT_ROOT>/run/cdc
+
+[INFO] Successfully prepared the necessary files for cdc
+
+[INFO] Running CDC
+(log file <PROJECT_ROOT>/run/cdc/logs/cdc.log)
+
+[INFO] cpu time = 00:00:00, elapsed time = 00:00:00,
+memory = 25.62 (MB), peak = 35.25 (MB)
+
+[INFO] CDC step executed successfully.
+
+[INFO] Checking cdc results...
+
+[INFO] Checking file
+<PROJECT_ROOT>/run/cdc/logs/cdc.log
+
+[INFO] The CDC step completed with 0 errors and 0 warnings.
