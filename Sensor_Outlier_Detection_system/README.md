@@ -1,159 +1,109 @@
-Sensor Outlier Detection System (RTL, FPGA-Based)
+# SENTINEL · Sensor Outlier Detection Hardware
 
-1. Overview
+SENTINEL detects anomalous sensor samples in streaming RTL using fixed-point exponential moving averages (EMAs). The four-channel v1 FPGA prototype and its archived verification results are available here. The v2 design, SENTINEL-single-native, completed the RTL-to-GDSII flow and was **submitted to SCL Mohali for fabrication** under the Chips to Startup (C2S) programme as chip **OS0463**.
 
-This repository presents a hardware-based multi-sensor outlier detection system implemented entirely at the register-transfer level (RTL) using synthesizable Verilog. The system is designed for real-time embedded applications where sensor data must be continuously monitored and abnormal readings must be detected with deterministic latency, low power consumption, and minimal hardware resources.
+## Project structure
 
-Sensor data is acquired using an ESP32 microcontroller, which interfaces with external sensors and streams digitized samples to the FPGA. The FPGA performs real-time statistical processing and outlier detection without storing historical data.
+| Path under [v1_SENTINEL-lite/](v1_SENTINEL-lite/) | Contents |
+| --- | --- |
+| [src/](v1_SENTINEL-lite/src/) | Synthesizable FPGA RTL with top module `top_outlier_system_fpga` |
+| [tb/](v1_SENTINEL-lite/tb/) | FPGA smoke test with a 100 MHz clock and active-low reset |
+| [sim/tb_sim.sv](v1_SENTINEL-lite/sim/tb_sim.sv) | Saved simulation transcript |
+| [sim_waveform.sv](v1_SENTINEL-lite/sim_waveform.sv) | Archived waveform file placeholder |
+| [constrains](v1_SENTINEL-lite/constrains) | FPGA pin assignments and 10 ns clock constraint, under the original filename |
+| [reports/verification_logs/](v1_SENTINEL-lite/reports/verification_logs/) | Four VCS regressions and one Verilator regression for the ASIC RTL |
+| [physical_design/](v1_SENTINEL-lite/physical_design/) | Lint and CDC debug transcripts and final tool results |
+| [README.md](v1_SENTINEL-lite/README.md) | Original project write-up and reported FPGA metrics |
 
-The design is suitable for industrial monitoring, embedded sensing, safety-critical systems, and low-latency anomaly detection applications.
+## 1. Follow a sample through the FPGA RTL
 
+1. The checked-in top accepts `clk` and active-low `rst_n`. The internal `sensor_reader_u` generates four 10-bit sample streams. The original project write-up describes ESP32 acquisition as the system architecture. The checked-in top exposes only the clock and reset inputs.
+2. Each channel tracks a running mean in `ema_mean_u` and a pipelined estimate of the squared deviation in `ema_variance_u`. EMA smoothing uses power-of-two shifts and keeps state without a historical sample buffer.
+3. `threshold_gen_u` derives the adaptive threshold from the running variance. `outlier_cmp_u` compares the squared deviation against that threshold.
+4. The top exports four `outlier_flags`, their OR reduction `outlier_any`, and a one-cycle `anomaly_pulse` on a rising edge of `outlier_any`.
 
+## 2. Run the FPGA smoke test
 
-2. Motivation
+From the repository root, with Icarus Verilog installed:
 
-In practical embedded systems, sensor readings are often affected by noise, drift, aging, interference, or sudden environmental changes. These effects introduce abnormal values (outliers) that can degrade system performance or cause incorrect decisions.
+```sh
+cd Sensor_Outlier_Detection_system/v1_SENTINEL-lite
+mkdir -p build
+iverilog -g2012 -s tb_top_outlier_system_fpga \
+  -o build/fpga_smoke.vvp \
+  src/Sensor_Outlier_Detection_system.v tb/Sensor_Outlier_Detection_system.sv
+vvp build/fpga_smoke.vvp | tee build/fpga_smoke.log
+```
 
-Software-based outlier detection techniques suffer from:
-	•	Non-deterministic execution time
-	•	Increased latency
-	•	Memory overhead due to historical data storage
+The testbench releases reset at 20 ns, prints `FLAGS`, `ANY`, and `PULSE` on each rising clock edge, and finishes at 820 ns. The command above was checked against the archived RTL and completed at 820 ns. This testbench prints the signals for inspection and has no self-checking assertions.
 
-Learning-based methods (e.g., neural networks) require significant hardware resources, memory, and power, making them unsuitable for small or real-time embedded platforms.
+## 3. Review the FPGA implementation results
 
-This work addresses these limitations by implementing a lightweight, streaming, hardware-only outlier detection engine using exponential moving average (EMA) statistics.
+The original Xilinx FPGA write-up reports the following metrics. The archive contains the pin and clock constraints. The original Vivado project, device part number, run commands, and exported implementation reports are unavailable here.
 
+| Metric | Reported value |
+| --- | ---: |
+| Target clock | 100 MHz |
+| Timing slack | +7.93 ns |
+| LUT utilization | 2.88% |
+| DSP utilization | 6.06% |
+| BRAM utilization | 0% |
+| Register utilization | Described as low |
+| Total power | 0.124 W |
 
+## 4. Review the ASIC RTL regressions
 
-3. System Architecture
+These five logs come from the separate SENTINEL-lite ASIC RTL and testbench. The original VCS and Verilator launch commands and corresponding ASIC source files are unavailable in this archive. The logs record seed `12345`, state width 38, and storage architecture 0. The VCS runs used Synopsys VCS X-2025.06-SP1.
 
-3.1 Data Acquisition
-	•	External sensors are connected to an ESP32 microcontroller.
-	•	The ESP32 performs sensor interfacing and digitization.
-	•	Sensor samples are transmitted from ESP32 to FPGA using a serial interface (e.g., UART/SPI).
-	•	The FPGA receives continuous streams of digitized sensor data along with valid signals.
+| Checked-in run | Samples | Checks | Failures |
+| --- | ---: | ---: | ---: |
+| [VCS · 1,000 rounds](v1_SENTINEL-lite/reports/verification_logs/vcs_1000_rounds.log) | 5,232 | 191,011 | 0 |
+| [VCS · 10,000 rounds](v1_SENTINEL-lite/reports/verification_logs/vcs_10000_rounds.log) | 41,232 | 1,507,368 | 0 |
+| [VCS · 100,000 rounds](v1_SENTINEL-lite/reports/verification_logs/vcs_100000_rounds.log) | 401,232 | 14,670,751 | 0 |
+| [VCS · 1,000,000 rounds](v1_SENTINEL-lite/reports/verification_logs/vcs_1000000_rounds.log) | 4,001,232 | 146,309,022 | 0 |
+| [Verilator](v1_SENTINEL-lite/reports/verification_logs/verilator_regression.log) | 1,632 | 58,333 | 0 |
 
-The FPGA does not perform sensor interfacing; it focuses exclusively on deterministic real-time data analysis.
+All five runs passed, exercised all 25 applicable assertion types, and reported zero gaps in the selected functional coverage. The logs include per-assertion and per-channel counts for scenarios such as reset, warmup, valid gaps, range violations, isolated outliers, persistence, and fault clearing. The Verilator transcript also records 1,660 checked cycles and a VCD output at `outputs/tb_sentinel_sim.vcd`.
 
+From the archived v1 directory, extract the result summaries with:
 
+```sh
+for log in reports/verification_logs/*.log; do
+  printf '\n%s\n' "$log"
+  grep -E 'Processed samples|Total checks|Total failures|Exercised types|Assertion coverage|Functional gaps|RESULT:' "$log"
+done
+```
 
-3.2 Processing Pipeline (FPGA)
+## 5. Review the lint and CDC flow
 
-All processing blocks operate in a single synchronous clock domain to ensure deterministic timing behavior.
+The following commands are recorded in the [lint transcript](v1_SENTINEL-lite/physical_design/lint/lint_logs) and [CDC transcript](v1_SENTINEL-lite/physical_design/cdc/cdc_logs). They require the original licensed EDA environment, ASIC sources, and project configuration.
 
-The pipeline consists of:
-	1.	Sensor sample input
-	2.	EMA-based mean estimation
-	3.	EMA-based variance estimation
-	4.	Adaptive threshold generation
-	5.	Outlier decision logic
-	6.	Output flag generation
+Standalone Assayer lint, run from the ASIC project root:
 
-Each sensor channel is processed independently, allowing parallel operation and eliminating cross-channel interference.
+```sh
+assayer -x "read_filelist -sv inputs/src.f; set_top sentinel_top; elab; verify; report_violations; report_summary; write_report -format text sentinel_lint.rpt"
+```
 
+Start the integrated flow with `catalyzer -params params.json` and run these commands at its prompt:
 
+```tcl
+run_step lint.setup
+run_step lint.run
+run_step lint.check
 
-4. Outlier Detection Algorithm
+run_step cdc.setup
+run_step cdc.run
+run_step cdc.check
+```
 
-The system implements a statistical outlier detection algorithm based on exponential moving averages.
+| Check | Final recorded result |
+| --- | --- |
+| Standalone Assayer lint | PASS, 0 errors, 0 warnings, 0 informational findings |
+| Integrated Catalyzer lint | PASS, 0 errors and 0 warnings |
+| Integrated Catalyzer CDC | Completed with 0 errors and 0 warnings |
 
-4.1 EMA Mean Estimation
+The logs retain the debugging history. The lint transcript records style fixes including source headers. The initial CDC attempt stopped during Yosys parsing of SystemVerilog, before CDC analysis could run. The final report records the completed CDC check.
 
-The running mean is updated as:
+## v2 · SENTINEL-single-native
 
-\mu(n) = \mu(n-1) + \alpha \left[x(n) - \mu(n-1)\right]
-
-where:
-	•	x(n) is the current sensor sample
-	•	\mu(n) is the updated mean
-	•	\alpha = \frac{1}{2^{SHIFT}} is the smoothing factor
-
-The EMA approach allows real-time tracking of the signal’s central tendency without storing past samples.
-
-⸻
-
-4.2 EMA Variance Estimation
-
-The running variance is updated as:
-
-\sigma^2(n) = \sigma^2(n-1) + \alpha \left[(x(n)-\mu(n))^2 - \sigma^2(n-1)\right]
-
-This formulation enables real-time estimation of signal dispersion using fixed-point arithmetic and avoids the need for historical buffers.
-
-⸻
-
-4.3 Adaptive Thresholding
-
-An adaptive threshold is generated using the estimated variance:
-
-T(n) = k \cdot \sigma^2(n)
-
-where k is a programmable sensitivity factor.
-
-
-
-4.4 Outlier Decision Rule
-
-A sample is classified as an outlier if:
-
-(x(n) - \mu(n))^2 > T(n)
-
-The decision is registered to produce stable and synchronous output flags.
-
-
-
-5. RTL Implementation
-
-The design is implemented using modular, synthesizable Verilog and consists of the following core units:
-	•	ema_mean_u: EMA mean estimation
-	•	ema_variance_u: Pipelined EMA variance estimation
-	•	threshold_gen_u: Adaptive threshold generator
-	•	outlier_cmp_u: Outlier comparator
-
-Key design characteristics:
-	•	Fully streaming architecture
-	•	No block RAM usage
-	•	Fixed-point arithmetic
-	•	Shift-based division (hardware efficient)
-	•	Deterministic latency
-
-
-
-6. Implementation Results
-
-The design was synthesized and analyzed on a Xilinx FPGA platform.
-
-Resource Utilization
-	•	LUT usage: 2.88%
-	•	DSP usage: 6.06%
-	•	BRAM usage: 0%
-	•	Registers: Low utilization
-
-Performance
-	•	Clock frequency: 100 MHz (timing met)
-	•	Worst negative slack: +7.93 ns
-	•	Latency: One sample per cycle (streaming)
-
-Power
-	•	Total power consumption: 0.124 W
-
-These results demonstrate that the proposed architecture achieves reliable outlier detection with very low hardware and power overhead.
-
-
-7. Verification
-
-Functional verification was performed using cycle-accurate RTL simulation.
-	•	Normal sensor inputs result in stable mean and variance tracking.
-	•	Injected abnormal samples produce immediate outlier flags.
-	•	Output signals are free of glitches and timing uncertainty.
-
-The design behaves deterministically under all tested conditions.
-
-8. Applications
-
-The proposed system is suitable for:
-	•	Industrial condition monitoring
-	•	Embedded and IoT sensor platforms
-	•	Safety-critical monitoring systems
-	•	Real-time anomaly detection in resource-constrained devices
-
+OS0463 has been submitted to SCL Mohali for fabrication. The v2 RTL, testbench, constraints, physical-design reports, and sign-off results have yet to be added to this repository.
