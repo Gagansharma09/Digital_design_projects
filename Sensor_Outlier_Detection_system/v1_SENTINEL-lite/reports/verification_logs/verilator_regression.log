@@ -80,7 +80,7 @@ Assertion coverage    : 100.00%
 Functional gaps       : 0
 RESULT: PASS - selected coverage met
 ==========================================
-- /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/inputs/testbench/tb_sentinel.sv:1135: Verilog $finish
+- <PROJECT_ROOT>/inputs/testbench/tb_sentinel.sv:1135: Verilog $finish
 Dumped waveform to: outputs/tb_sentinel_sim.vcd
 Attempting to open VCD file: outputs/tb_sentinel_sim.vcd
 Starting SENTINEL verification
@@ -165,6 +165,6 @@ Assertion coverage    : 100.00%
 Functional gaps       : 0
 RESULT: PASS - selected coverage met
 ==========================================
-- /home/c2s-nitj-047-gagan-sharma/catalyzer_projects/digital/SENTINEL-lite/inputs/testbench/tb_sentinel.sv:1135: Verilog $finish
+- <PROJECT_ROOT>/inputs/testbench/tb_sentinel.sv:1135: Verilog $finish
 Dumped waveform to: outputs/tb_sentinel_sim.vcd
 
