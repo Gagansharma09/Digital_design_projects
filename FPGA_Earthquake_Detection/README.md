@@ -1,57 +1,39 @@
-FSM -EARTHQUAKE DETECTION SYSTEM
+# FPGA Earthquake Detection
 
+A SystemVerilog finite-state machine (FSM) that listens for P-wave and S-wave detection flags, measures the interval between them, and raises an alert. The FSM accepts digital flags from upstream detection logic.
 
-OVERVIEW:
----------
-This project implements a simple real-time earthquake detection
-system using FSM logic. It detects seismic events by identifying
-P-wave and S-wave signals and generates an alert based on their
-timing difference.
+## How it works
 
-FEATURES:
----------
-- P-wave detection (threshold-based)
-- S-wave detection (threshold-based)
-- FSM-based control logic
-- Time difference (delta_t) calculation
-- Alert signal generation
-- Randomized testbench verification
+1. After reset, the FSM monitors `p_wave_detect` and captures the 32-bit `time_counter` when it handles a P-wave event.
+2. It waits for `s_wave_detect` and captures the second timestamp. If the wait counter exceeds the configurable `TIMEOUT`, the FSM returns to monitoring without issuing an alert.
+3. It computes `delta_t = t2 - t1` in counter ticks, pulses `alert`, and returns to monitoring.
 
-DESIGN FLOW:
-------------
-[IDLE] 
-   ↓
-[MONITOR SIGNAL]
-   ↓ (P-wave detected)
-[P_DETECT]
-   ↓
-[WAIT FOR S-WAVE]
-   ↓ (S-wave detected)
-[S_DETECT]
-   ↓
-[CALCULATE delta_t]
-   ↓
-[ALERT]
-   ↓
-[RESET → MONITOR]
+```text
+IDLE → MONITOR → P_DETECT → WAIT_S → S_DETECT → CALC → ALERT → RESET → MONITOR
+                              └── timeout ────────────────────────→ RESET
+```
 
-FILES:
-------
-FSM-based seismic detection logic
-Randomized verification testbench
+## Project files
 
-HOW TO RUN:
------------
-open edaplaygorund and run
-OUTPUT:
--------
-- Console logs for P-wave and S-wave detection
-- delta_t calculation results
-- ALERT signal on valid seismic event
+| File | Purpose |
+| --- | --- |
+| [src/seismic_fpga_core.sv](src/seismic_fpga_core.sv) | Synthesizable `seismic_fsm` RTL |
+| [tb/tb_seismic_fpga_core.sv](tb/tb_seismic_fpga_core.sv) | Randomized stimulus, timestamp scoreboard, and SystemVerilog assertions |
+| [docs/sim](docs/sim) | Archived simulation output |
 
-GOAL:
------
-To demonstrate a basic real-time seismic detection
-system with FSM control and verification.
+## Run the simulation
 
-============================================================
+From the `FPGA_Earthquake_Detection` directory, use Verilator with timing and assertions enabled:
+
+```sh
+mkdir -p build
+verilator --binary --timing --assert -Wno-fatal --top-module seismic_fsm_tb \
+  --Mdir build/seismic src/seismic_fpga_core.sv tb/tb_seismic_fpga_core.sv
+./build/seismic/Vseismic_fsm_tb
+```
+
+In EDA Playground, put the RTL in the Design pane and the testbench in the Testbench pane, then select a SystemVerilog simulator that supports concurrent assertions.
+
+The testbench runs 15 randomized events and logs waveform flag activity, alerts, and timestamp checks. `[PASS] Correct delta_t` marks a matching timestamp check. `[FAIL]` and `[ASSERT FAIL]` identify scoreboard or assertion failures.
+
+A local run with Verilator 5.046 built successfully, then stopped at a scoreboard mismatch. The testbench expected `delta_t = 37` and the RTL reported `74`.
