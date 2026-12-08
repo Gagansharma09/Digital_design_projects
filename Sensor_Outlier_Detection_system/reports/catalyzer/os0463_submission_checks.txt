@@ -1,0 +1,84 @@
+==============================================================================
+VERIFICATION REPORT  -  OS0463_sentinel-top_05122026_v0.gds
+==============================================================================
+Checked 2026-12-05 13:30:04 UTC by Compcarta EDAcloud against SCL's design submission guidelines.
+
+[PASS] GDSII database
+       Valid GDSII stream, 45 cells, library "LIB".
+
+[PASS] Top cell is the silicon number
+       Top cell "OS0463" (case-sensitive match).
+
+[PASS] Layout grid: multiple of 0.005 µm
+       Every coordinate of your own cells is on the 0.005 µm grid (database unit 0.001 µm). SCL-supplied cells (char_I0: 198, char_I4: 264, char_I6: 275, char_I3: 275, ...) have off-grid points of their own; they stay exactly as SCL supplied them.
+
+[PASS] Bottom-left corner at (0, 0)
+       The layout's bottom-left corner is at (0, 0).
+
+[PASS] Top-right corner on even whole µm
+       Top-right corner at (4000, 4000) µm.
+
+[PASS] DRC clean
+       No rule violations (72 rules checked).
+
+[PASS] DRC report is for this GDS
+       Report on top cell OS0463, newer than the GDS.
+
+------------------------------------------------------------------------------
+LAYOUT
+------------------------------------------------------------------------------
+  Library          : LIB
+  Cells            : 45
+  Database unit    : 0.001 um
+  Extent           : (0, 0) to (4000, 4000) um  =  4000 x 4000 um
+  Top cell(s)      : OS0463
+  Off-grid points  : 0 in your own cells
+      SCL-supplied char_I0: 198 (left as supplied)
+      SCL-supplied char_I4: 264 (left as supplied)
+      SCL-supplied char_I6: 275 (left as supplied)
+      SCL-supplied char_I3: 275 (left as supplied)
+      SCL-supplied OS0463_SN: 998 (left as supplied)
+      SCL-supplied OR3101: 2 (left as supplied)
+      SCL-supplied DFPR11: 12 (left as supplied)
+      SCL-supplied ADOR16: 8 (left as supplied)
+      SCL-supplied AOI401: 2 (left as supplied)
+      SCL-supplied NND301: 4 (left as supplied)
+      SCL-supplied OR2101: 4 (left as supplied)
+      SCL-supplied XOR201: 2 (left as supplied)
+      SCL-supplied MX2101: 6 (left as supplied)
+      SCL-supplied MX201B: 2 (left as supplied)
+      SCL-supplied NND300: 3 (left as supplied)
+      SCL-supplied AND301: 7 (left as supplied)
+      SCL-supplied ADNR01: 2 (left as supplied)
+      SCL-supplied NOR201: 2 (left as supplied)
+      SCL-supplied XNR201: 2 (left as supplied)
+      SCL-supplied VDDCON: 2 (left as supplied)
+      SCL-supplied AND401: 6 (left as supplied)
+      SCL-supplied AND501: 6 (left as supplied)
+      SCL-supplied OR4101: 3 (left as supplied)
+      SCL-supplied NND201: 2 (left as supplied)
+      SCL-supplied NOR200: 2 (left as supplied)
+      SCL-supplied NOR300: 2 (left as supplied)
+      SCL-supplied INVR01: 2 (left as supplied)
+      SCL-supplied ORND01: 2 (left as supplied)
+      SCL-supplied DFCL11: 28 (left as supplied)
+      SCL-supplied DELBUF: 2 (left as supplied)
+      SCL-supplied INVR06: 6 (left as supplied)
+      SCL-supplied PVSS01: 27 (left as supplied)
+      SCL-supplied PVDD01: 44 (left as supplied)
+      SCL-supplied AIPAD00: 149 (left as supplied)
+      SCL-supplied IPAD00: 148 (left as supplied)
+
+------------------------------------------------------------------------------
+DRC
+------------------------------------------------------------------------------
+  Rules checked    : 72
+  Violations       : 0
+  Guideline notes  : 0
+
+------------------------------------------------------------------------------
+MD5
+------------------------------------------------------------------------------
+  File    : OS0463_sentinel-top_05122026_v0.gds
+  MD5     : ee7f743b9462d9bf054e168ac765cdfc
+  SHA-256 : c760631359829911e1b29de595a3887382cc8f9381ba98da3ef18b52b89fd350

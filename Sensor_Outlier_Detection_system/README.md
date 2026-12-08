@@ -1,3 +1,58 @@
+# SENTINEL · Sensor Outlier Detection System
+
+SENTINEL detects abnormal sensor readings in streaming RTL using an exponential moving average and an adaptive threshold. The original four-channel FPGA prototype is in this directory. The single-channel ASIC revision, **SENTINEL-single-native (OS0463)**, went through Catalyzer physical design and was **submitted to SCL Mohali for fabrication**.
+
+## Project files
+
+| Path | Contents |
+| --- | --- |
+| [src/](src/) | Original FPGA RTL |
+| [tb/](tb/) | FPGA simulation testbench |
+| [sim/tb_sim.sv](sim/tb_sim.sv) | Saved FPGA simulation transcript |
+| [constrains](constrains) | FPGA pin mapping and 10 ns clock constraint |
+| [reports/verification_logs/](reports/verification_logs/) | Earlier ASIC RTL verification runs |
+| [physical_design/](physical_design/) | Earlier Catalyzer lint and CDC transcripts |
+| [reports/catalyzer/](reports/catalyzer/) | Latest OS0463 implementation stage results and submission reports |
+
+## Run the FPGA simulation
+
+From this directory, with Icarus Verilog installed:
+
+```sh
+mkdir -p build
+iverilog -g2012 -s tb_top_outlier_system_fpga -o build/fpga_smoke.vvp src/Sensor_Outlier_Detection_system.v tb/Sensor_Outlier_Detection_system.sv
+vvp build/fpga_smoke.vvp | tee build/fpga_smoke.log
+```
+
+The testbench prints the per-channel flags, combined flag, and anomaly pulse and finishes at 820 ns. The checked-in FPGA top uses internal sample generation.
+
+## Follow the OS0463 Catalyzer run
+
+1. **Floorplan:** 505 cells in 712,043 µm².
+2. **Placement:** 729 cells in 896,947 µm².
+3. **Clock-tree synthesis:** one clock net with 29 buffers, then 758 cells in 920,674 µm².
+4. **Routing:** 784 instances in 942,559 µm², 0% overflow, 325,414 µm of wire, 71.5 mW estimated total power, and reported max/min slack of +20.786/+3.248 ns.
+5. **Submission checks:** the final GDSII used top cell `OS0463`. The generated SCL DRC report checked 72 rules and recorded zero violations.
+
+The [full results](reports/catalyzer/) include stage runtimes, warnings, timing and power estimates, layout checks, and the original GDS checksums. The exact v2 launch sequence is unavailable in the exported reports.
+
+For the earlier lint and CDC run, the checked-in transcripts record the following commands from the original Catalyzer project directory. These require the corresponding licensed environment and project files.
+
+```sh
+catalyzer -params params.json
+```
+
+```tcl
+run_step lint.setup
+run_step lint.run
+run_step lint.check
+run_step cdc.setup
+run_step cdc.run
+run_step cdc.check
+```
+
+## Earlier FPGA prototype notes
+
 Sensor Outlier Detection System (RTL, FPGA-Based)
 
 1. Overview
