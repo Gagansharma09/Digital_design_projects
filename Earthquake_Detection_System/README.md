@@ -1,4 +1,4 @@
-# FPGA Earthquake Detection
+# Earthquake Detection System
 
 A SystemVerilog finite-state machine (FSM) that listens for P-wave and S-wave detection flags, measures the interval between them, and raises an alert. The FSM accepts digital flags from upstream detection logic.
 
@@ -23,7 +23,7 @@ IDLE → MONITOR → P_DETECT → WAIT_S → S_DETECT → CALC → ALERT → RES
 
 ## Run the simulation
 
-From the `FPGA_Earthquake_Detection` directory, use Verilator with timing and assertions enabled:
+From the `Earthquake_Detection_System` directory, use Verilator with timing and assertions enabled:
 
 ```sh
 mkdir -p build
