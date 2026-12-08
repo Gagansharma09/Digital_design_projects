@@ -1,3 +1,6 @@
-# OS0463 RTL
+# RTL sources
 
-This directory is reserved for the SystemVerilog sources used to build the submitted OS0463 design. The available tapeout package contains GDSII and submission reports. See [Architecture](../ARCHITECTURE.md) for the documented datapath and package interface.
+- [Single-channel OS0463 RTL](sentinel_top.v) implements the submitted architecture with an 8-bit sample input, Q8.4 state, and a sticky fault output.
+- [Four-channel RTL](four_channel/sentinel_all_refactored.v) is the separate refactored SENTINEL-lite design. It shares the module name `sentinel_top`, so compile the two source sets independently.
+
+The [Catalyzer and DRC reports](../reports/catalyzer/) cover the single-channel OS0463 design.
