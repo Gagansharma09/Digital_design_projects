@@ -2,6 +2,12 @@
 
 OS0463 completed the Catalyzer RTL-to-GDSII flow and was **submitted to SCL Mohali for fabrication** through the Chips to Startup (C2S) programme. The results below come from the 5 December 2026 implementation and submission reports.
 
+## Design files
+
+- [Architecture and package interface](ARCHITECTURE.md)
+- [RTL directory](src/)
+- [Testbench directory](tb/)
+
 ## Catalyzer implementation
 
 | Step | Cells | Reported area (µm²) | Max slack (ns) | Min slack (ns) | Errors | Warnings |
